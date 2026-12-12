@@ -1,0 +1,13 @@
+{
+  "appId": "com.pang2009.folia",
+  "appName": "Folia",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": true
+  },
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost",
+    "cleartext": false
+  }
+}

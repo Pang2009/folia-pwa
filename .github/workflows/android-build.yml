@@ -71,6 +71,15 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Package matching source code
+        run: |
+          mkdir -p source/folia-major
+          git -C folia-major archive --format=tar HEAD | tar -xf - -C source/folia-major
+          cp capacitor.config.json ANDROID_BUILD.md source/folia-major/
+          cp -a folia-major/android source/folia-major/android
+          git -C folia-major rev-parse HEAD > source/folia-major/UPSTREAM_COMMIT.txt
+          zip -qr Folia-Android-Source.zip source/folia-major
+
       - name: Build signed debug APK
         working-directory: folia-major/android
         run: bash ./gradlew --no-daemon :app:assembleDebug
@@ -85,7 +94,9 @@ jobs:
 
             This is a community-built Android WebView package, not an official Android release. It is debug-signed. Features requiring a backend or native Android integration may differ from the desktop app.
 
-            Source: https://github.com/chthollyphile/folia-major
-          files: folia-major/android/app/build/outputs/apk/debug/app-debug.apk
+            `Folia-Android-Source.zip` contains the exact upstream source revision, Capacitor configuration, generated Android Studio project, and rebuild instructions.
+          files: |
+            folia-major/android/app/build/outputs/apk/debug/app-debug.apk
+            Folia-Android-Source.zip
           fail_on_unmatched_files: true
           generate_release_notes: false

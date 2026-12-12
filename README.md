@@ -8,7 +8,7 @@ After the first successful deployment, the site is available at:
 
 On Android, open the site in Chrome and choose **Add to Home screen** to use it as a PWA. This is a website installation, not an APK.
 
-An installable Android build can be created from the official Folia web source using Capacitor and the **Build Folia Android APK** workflow in this repository. The workflow publishes a debug-signed APK to this repository's Releases; it is a community-built WebView package, not an official upstream Android release.
+An installable Android build can be created from the official Folia web source using Capacitor and the **Build Folia Android APK** workflow in this repository. Releases include the debug-signed APK and a matching source archive; this is a community-built WebView package, not an official upstream Android release. See [ANDROID_BUILD.md](ANDROID_BUILD.md) for build instructions.
 
 GitHub Pages only hosts static files. Folia features that require server-side APIs, backend services, or a separately configured music source may not work on this deployment. The upstream project documents Vercel and self-hosted options for a fuller web deployment.
 

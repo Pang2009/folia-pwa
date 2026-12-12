@@ -35,7 +35,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - name: Install Android SDK packages
         run: |
@@ -56,7 +56,9 @@ jobs:
 
       - name: Use official Gradle distribution host
         working-directory: folia-android
-        run: sed -i 's#mirrors.cloud.tencent.com/gradle/gradle-8.14.3-bin.zip#services.gradle.org/distributions/gradle-8.14.3-bin.zip#' android/gradle/wrapper/gradle-wrapper.properties
+        run: |
+          sed -i 's#mirrors.cloud.tencent.com/gradle/gradle-8.14.3-bin.zip#services.gradle.org/distributions/gradle-8.14.3-bin.zip#' android/gradle/wrapper/gradle-wrapper.properties
+          sed -i '/^org.gradle.java.home=/d' android/gradle.properties
 
       - name: Install dependencies
         working-directory: folia-android

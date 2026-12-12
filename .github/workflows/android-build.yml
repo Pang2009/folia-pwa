@@ -1,0 +1,90 @@
+name: Build Folia Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: folia-android-apk
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout deployment repository
+        uses: actions/checkout@v4
+
+      - name: Checkout Android port source
+        uses: actions/checkout@v4
+        with:
+          repository: whycfawa/folia-android
+          ref: android-0.7.22
+          path: folia-android
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: folia-android/package-lock.json
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;28.2.13676358" \
+            "cmake;3.22.1"
+
+      - name: Use official Gradle distribution host
+        working-directory: folia-android
+        run: sed -i 's#mirrors.cloud.tencent.com/gradle/gradle-8.14.3-bin.zip#services.gradle.org/distributions/gradle-8.14.3-bin.zip#' android/gradle/wrapper/gradle-wrapper.properties
+
+      - name: Install dependencies
+        working-directory: folia-android
+        run: npm ci --no-audit --no-fund
+
+      - name: Build bundled music sources
+        working-directory: folia-android
+        run: npm run sources:build
+
+      - name: Build Android web assets
+        working-directory: folia-android
+        run: npm run build:capacitor
+
+      - name: Sync Capacitor Android project
+        working-directory: folia-android
+        run: npx cap sync android
+
+      - name: Build signed debug APK
+        working-directory: folia-android/android
+        run: bash ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Publish APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-build-${{ github.run_number }}
+          name: Folia Android build ${{ github.run_number }}
+          body: |
+            Debug APK built from the community Android port at `whycfawa/folia-android` branch `android-0.7.22`.
+
+            This is an unofficial Android port of Folia, not an APK published by the upstream Folia maintainers. The APK is debug-signed; uninstall an existing Folia Android build first if Android reports a signature conflict.
+
+            Source: https://github.com/whycfawa/folia-android
+          files: folia-android/android/app/build/outputs/apk/debug/app-debug.apk
+          fail_on_unmatched_files: true
+          generate_release_notes: false
